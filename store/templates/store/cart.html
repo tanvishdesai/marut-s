@@ -1,0 +1,344 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Shopping Cart - ModernStore{% endblock %}
+
+{% block content %}
+    <!-- Breadcrumb -->
+    <section class="breadcrumb-section">
+        <div class="container">
+            <nav class="breadcrumb">
+                <a href="{% url 'store:product_list' %}" class="breadcrumb-item">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="{% url 'store:product_list' %}" class="breadcrumb-item">Products</a>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-item active">Shopping Cart</span>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Cart Section -->
+    <section class="cart-section">
+        <div class="container">
+            <div class="cart-header">
+                <h1 class="page-title">
+                    <i class="fas fa-shopping-cart"></i>
+                    Shopping Cart
+                </h1>
+                <p class="page-subtitle">Review and manage your selected items</p>
+            </div>
+
+            {% if cart_empty %}
+                <!-- Empty Cart State -->
+                <div class="empty-cart">
+                    <div class="empty-cart-content">
+                        <div class="empty-cart-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h2 class="empty-cart-title">Your cart is empty</h2>
+                        <p class="empty-cart-description">
+                            Looks like you haven't added any items to your cart yet. 
+                            Start shopping to fill it up!
+                        </p>
+                        <div class="empty-cart-actions">
+                            <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-large">
+                                <i class="fas fa-store"></i>
+                                Start Shopping
+                            </a>
+                        </div>
+                        <div class="empty-cart-suggestions">
+                            <h3>Why not try:</h3>
+                            <ul>
+                                <li>Browse our featured products</li>
+                                <li>Check out today's deals</li>
+                                <li>Explore new arrivals</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Cart Content -->
+                <div class="cart-content">
+                    <!-- Cart Items -->
+                    <div class="cart-items-section">
+                        <div class="cart-items-header">
+                            <h2>Items in Cart ({{ cart_items|length }})</h2>
+                            <button class="btn btn-text clear-cart-btn">
+                                <i class="fas fa-trash"></i>
+                                Clear Cart
+                            </button>
+                        </div>
+
+                        <div class="cart-items-list">
+                            {% for item in cart_items %}
+                                <div class="cart-item" data-product-id="{{ item.product.id }}">
+                                    <div class="item-image">
+                                        {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-image">
+                                        {% else %}
+                                            <div class="image-placeholder">
+                                                <i class="fas fa-image"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="item-details">
+                                        <h3 class="item-name">{{ item.product.name }}</h3>
+                                        <p class="item-category">Premium Collection</p>
+                                        <div class="item-features">
+                                            <span class="feature-badge">
+                                                <i class="fas fa-truck"></i>
+                                                Free Shipping
+                                            </span>
+                                            <span class="feature-badge">
+                                                <i class="fas fa-undo"></i>
+                                                30-Day Returns
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="item-price">
+                                        <div class="current-price">${{ item.product.price }}</div>
+                                        <div class="original-price">${{ item.product.price|floatformat:0|add:10 }}</div>
+                                    </div>
+
+                                    <div class="item-quantity">
+                                        <label class="quantity-label">Quantity</label>
+                                        <div class="quantity-controls">
+                                            <form method="post" action="{% url 'store:update_cart' %}" class="quantity-form">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                                <input type="hidden" name="action" value="decrease">
+                                                <button type="submit" class="qty-btn qty-decrease" {% if item.quantity <= 1 %}disabled{% endif %}>
+                                                    <i class="fas fa-minus"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <input type="number" value="{{ item.quantity }}" min="1" max="10" class="qty-input" data-product-id="{{ item.product.id }}">
+                                            
+                                            <form method="post" action="{% url 'store:update_cart' %}" class="quantity-form">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                                <input type="hidden" name="action" value="increase">
+                                                <button type="submit" class="qty-btn qty-increase">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <div class="item-subtotal">
+                                        <div class="subtotal-label">Subtotal</div>
+                                        <div class="subtotal-price">${{ item.subtotal }}</div>
+                                    </div>
+
+                                    <div class="item-actions">
+                                        <button class="action-btn save-later-btn">
+                                            <i class="far fa-heart"></i>
+                                            Save for Later
+                                        </button>
+                                        <form method="post" action="{% url 'store:remove_from_cart' %}" class="remove-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                            <button type="submit" class="action-btn remove-btn" onclick="return confirm('Remove this item from cart?')">
+                                                <i class="fas fa-trash"></i>
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Cart Summary -->
+                    <div class="cart-summary-section">
+                        <div class="cart-summary">
+                            <h2 class="summary-title">Order Summary</h2>
+                            
+                            <div class="summary-details">
+                                <div class="summary-line">
+                                    <span>Subtotal ({{ cart_items|length }} items)</span>
+                                    <span>${{ total_price }}</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>Shipping</span>
+                                    <span class="free">Free</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>Tax</span>
+                                    <span>${{ total_price|floatformat:2|slice:"-4:" }}</span>
+                                </div>
+                                <div class="summary-line discount">
+                                    <span>Discount</span>
+                                    <span>-$10.00</span>
+                                </div>
+                                <hr class="summary-divider">
+                                <div class="summary-line total">
+                                    <span>Total</span>
+                                    <span>${{ total_price }}</span>
+                                </div>
+                            </div>
+
+                            <div class="promo-code">
+                                <h3>Promo Code</h3>
+                                <div class="promo-input-group">
+                                    <input type="text" placeholder="Enter promo code" class="promo-input">
+                                    <button class="btn btn-outline apply-promo-btn">Apply</button>
+                                </div>
+                            </div>
+
+                            <div class="checkout-actions">
+                                <form method="post" action="{% url 'store:create_checkout_session' %}" class="checkout-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-large checkout-btn">
+                                        <i class="fas fa-lock"></i>
+                                        Secure Checkout
+                                    </button>
+                                </form>
+                                
+                                <div class="payment-methods">
+                                    <span class="payment-text">We accept:</span>
+                                    <div class="payment-icons">
+                                        <i class="fab fa-cc-visa"></i>
+                                        <i class="fab fa-cc-mastercard"></i>
+                                        <i class="fab fa-cc-amex"></i>
+                                        <i class="fab fa-cc-paypal"></i>
+                                    </div>
+                                </div>
+
+                                <div class="security-badges">
+                                    <div class="security-badge">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <span>SSL Secured</span>
+                                    </div>
+                                    <div class="security-badge">
+                                        <i class="fas fa-lock"></i>
+                                        <span>256-bit Encryption</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommended Products -->
+                        <div class="recommended-products">
+                            <h3>You might also like</h3>
+                            <div class="recommended-grid">
+                                <div class="recommended-item">
+                                    <div class="recommended-image">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                    <div class="recommended-info">
+                                        <h4>Premium Accessory</h4>
+                                        <span class="recommended-price">$24.99</span>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">Add</button>
+                                </div>
+                                <div class="recommended-item">
+                                    <div class="recommended-image">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                    <div class="recommended-info">
+                                        <h4>Complementary Item</h4>
+                                        <span class="recommended-price">$19.99</span>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">Add</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue Shopping -->
+                <div class="continue-shopping">
+                    <a href="{% url 'store:product_list' %}" class="continue-link">
+                        <i class="fas fa-arrow-left"></i>
+                        Continue Shopping
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Trust Indicators -->
+    <section class="trust-indicators">
+        <div class="container">
+            <div class="trust-grid">
+                <div class="trust-item">
+                    <i class="fas fa-truck"></i>
+                    <h4>Free Shipping</h4>
+                    <p>On orders over $50</p>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-undo"></i>
+                    <h4>Easy Returns</h4>
+                    <p>30-day return policy</p>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-headset"></i>
+                    <h4>24/7 Support</h4>
+                    <p>Customer service anytime</p>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <h4>Secure Payment</h4>
+                    <p>Your data is protected</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Promo code functionality
+        document.querySelector('.apply-promo-btn').addEventListener('click', function() {
+            const promoInput = document.querySelector('.promo-input');
+            const promoCode = promoInput.value.trim();
+            
+            if (promoCode) {
+                this.innerHTML = '<i class="fas fa-check"></i> Applied';
+                this.classList.add('success');
+                promoInput.disabled = true;
+            }
+        });
+
+        // Save for later functionality
+        document.querySelectorAll('.save-later-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('far')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    this.innerHTML = '<i class="fas fa-heart"></i> Saved';
+                    this.classList.add('active');
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    this.innerHTML = '<i class="far fa-heart"></i> Save for Later';
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // Real-time quantity updates
+        document.querySelectorAll('.qty-input').forEach(input => {
+            input.addEventListener('change', function() {
+                // Here you would normally send an AJAX request to update the cart
+                console.log('Quantity changed for product:', this.dataset.productId, 'New quantity:', this.value);
+            });
+        });
+
+        // Smooth animations for cart updates
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (confirm('Remove this item from cart?')) {
+                    const cartItem = this.closest('.cart-item');
+                    cartItem.style.transition = 'all 0.3s ease';
+                    cartItem.style.opacity = '0';
+                    cartItem.style.transform = 'translateX(-100%)';
+                }
+            });
+        });
+    </script>
+{% endblock %} 

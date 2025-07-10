@@ -1,0 +1,386 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Payment Successful - ModernStore{% endblock %}
+
+{% block content %}
+    <!-- Success Section -->
+    <section class="success-section">
+        <div class="container">
+            <div class="success-container">
+                <div class="success-animation">
+                    <div class="success-checkmark">
+                        <div class="check-icon">
+                            <span class="icon-line line-tip"></span>
+                            <span class="icon-line line-long"></span>
+                            <div class="icon-circle"></div>
+                            <div class="icon-fix"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="success-content">
+                    <h1 class="success-title">Payment Successful!</h1>
+                    <p class="success-subtitle">
+                        Thank you for your purchase! Your order has been confirmed and is being processed.
+                    </p>
+                    
+                    <div class="order-details">
+                        <div class="order-info-grid">
+                            <div class="order-info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-receipt"></i>
+                                </div>
+                                <div class="info-content">
+                                    <h3>Order Number</h3>
+                                    <p>#MS{{ "now"|date:"YmdHis" }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="order-info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="info-content">
+                                    <h3>Order Date</h3>
+                                    <p>{{ "now"|date:"F d, Y" }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="order-info-item">
+                                <div class="info-icon">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                                <div class="info-content">
+                                    <h3>Estimated Delivery</h3>
+                                    <p>3-5 business days</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h2 class="steps-title">What happens next?</h2>
+                        <div class="steps-grid">
+                            <div class="step-item">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h3>Confirmation Email</h3>
+                                    <p>You'll receive an order confirmation email within the next few minutes.</p>
+                                    <span class="step-time">Within 5 minutes</span>
+                                </div>
+                            </div>
+                            
+                            <div class="step-item">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h3>Order Processing</h3>
+                                    <p>Our team will carefully prepare your order for shipment.</p>
+                                    <span class="step-time">1-2 business days</span>
+                                </div>
+                            </div>
+                            
+                            <div class="step-item">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h3>Shipping Notification</h3>
+                                    <p>We'll send you tracking information once your order ships.</p>
+                                    <span class="step-time">2-3 business days</span>
+                                </div>
+                            </div>
+                            
+                            <div class="step-item">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h3>Delivery</h3>
+                                    <p>Your order will arrive at your specified address.</p>
+                                    <span class="step-time">3-5 business days</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="support-section">
+                        <div class="support-content">
+                            <h3>Need Help?</h3>
+                            <p>Our customer support team is here to assist you with any questions about your order.</p>
+                            <div class="support-options">
+                                <a href="mailto:support@modernstore.com" class="support-option">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>Email Support</span>
+                                </a>
+                                <a href="tel:1-800-123-4567" class="support-option">
+                                    <i class="fas fa-phone"></i>
+                                    <span>Call Us</span>
+                                </a>
+                                <a href="#" class="support-option">
+                                    <i class="fas fa-comments"></i>
+                                    <span>Live Chat</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-large">
+                            <i class="fas fa-shopping-bag"></i>
+                            Continue Shopping
+                        </a>
+                        <button class="btn btn-outline btn-large" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            Print Receipt
+                        </button>
+                    </div>
+
+                    <div class="social-share">
+                        <p>Share your purchase:</p>
+                        <div class="share-buttons">
+                            <button class="share-btn facebook" onclick="shareOnFacebook()">
+                                <i class="fab fa-facebook-f"></i>
+                            </button>
+                            <button class="share-btn twitter" onclick="shareOnTwitter()">
+                                <i class="fab fa-twitter"></i>
+                            </button>
+                            <button class="share-btn instagram" onclick="shareOnInstagram()">
+                                <i class="fab fa-instagram"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations Section -->
+    <section class="recommendations-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">You might also like</h2>
+                <p class="section-subtitle">Complete your purchase with these complementary items</p>
+            </div>
+            
+            <div class="recommendations-grid">
+                <div class="recommendation-card">
+                    <div class="recommendation-image">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <div class="recommendation-info">
+                        <h3>Premium Accessory</h3>
+                        <div class="recommendation-rating">
+                            <div class="stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span>(124)</span>
+                        </div>
+                        <div class="recommendation-price">$24.99</div>
+                    </div>
+                    <button class="btn btn-outline recommendation-btn">
+                        <i class="fas fa-plus"></i>
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="recommendation-image">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <div class="recommendation-info">
+                        <h3>Complementary Item</h3>
+                        <div class="recommendation-rating">
+                            <div class="stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span>(89)</span>
+                        </div>
+                        <div class="recommendation-price">$19.99</div>
+                    </div>
+                    <button class="btn btn-outline recommendation-btn">
+                        <i class="fas fa-plus"></i>
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="recommendation-card">
+                    <div class="recommendation-image">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <div class="recommendation-info">
+                        <h3>Essential Add-on</h3>
+                        <div class="recommendation-rating">
+                            <div class="stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span>(201)</span>
+                        </div>
+                        <div class="recommendation-price">$14.99</div>
+                    </div>
+                    <button class="btn btn-outline recommendation-btn">
+                        <i class="fas fa-plus"></i>
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* Success checkmark animation */
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: #4CAF50;
+            stroke-miterlimit: 10;
+            margin: 0 auto;
+            box-shadow: inset 0px 0px 0px #4CAF50;
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+            position: relative;
+        }
+
+        .success-checkmark .check-icon {
+            width: 56px;
+            height: 56px;
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            z-index: 1;
+            transform: scale(.6);
+        }
+
+        .check-icon .icon-line {
+            height: 5px;
+            background-color: #4CAF50;
+            display: block;
+            border-radius: 2px;
+            position: absolute;
+            z-index: 1;
+        }
+
+        .check-icon .line-tip {
+            top: 25px;
+            left: 14px;
+            width: 14px;
+            transform: rotate(45deg);
+            animation: tip-line .7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .check-icon .line-long {
+            top: 18px;
+            right: 8px;
+            width: 25px;
+            transform: rotate(-45deg);
+            animation: long-line .7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .check-icon .icon-circle {
+            top: -4px;
+            left: -4px;
+            z-index: 10;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            position: absolute;
+            box-sizing: content-box;
+            border: 4px solid rgba(76, 175, 80, .2);
+        }
+
+        .check-icon .icon-fix {
+            top: 8px;
+            width: 5px;
+            left: 26px;
+            z-index: 1;
+            height: 85px;
+            position: absolute;
+            transform: rotate(-45deg);
+            background-color: white;
+        }
+
+        @keyframes tip-line {
+            0% { width: 0; left: 1px; top: 19px; }
+            54% { width: 0; left: 1px; top: 19px; }
+            70% { width: 50px; left: -8px; top: 37px; }
+            84% { width: 17px; left: 21px; top: 48px; }
+            100% { width: 25px; left: 14px; top: 45px; }
+        }
+
+        @keyframes long-line {
+            0% { width: 0; right: 46px; top: 54px; }
+            65% { width: 0; right: 46px; top: 54px; }
+            84% { width: 55px; right: 0px; top: 35px; }
+            100% { width: 47px; right: 8px; top: 38px; }
+        }
+
+        @keyframes scale {
+            0%, 50% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        @keyframes fill {
+            100% { box-shadow: inset 0px 0px 0px 60px #4CAF50; }
+        }
+    </style>
+
+    <script>
+        // Social sharing functions
+        function shareOnFacebook() {
+            const url = encodeURIComponent(window.location.origin);
+            const text = encodeURIComponent('Just made a purchase at ModernStore! Great products and amazing service!');
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, '_blank', 'width=600,height=400');
+        }
+
+        function shareOnTwitter() {
+            const url = encodeURIComponent(window.location.origin);
+            const text = encodeURIComponent('Just had an amazing shopping experience at ModernStore! 🛍️ #Shopping #ModernStore');
+            window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'width=600,height=400');
+        }
+
+        function shareOnInstagram() {
+            // Instagram doesn't have a direct sharing URL, so we'll copy the text
+            const text = 'Just had an amazing shopping experience at ModernStore! Check them out! ' + window.location.origin;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Text copied to clipboard! You can now paste it in your Instagram post.');
+            });
+        }
+
+        // Auto-trigger success animation when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const checkmark = document.querySelector('.success-checkmark');
+                checkmark.style.display = 'block';
+            }, 500);
+        });
+
+        // Add click effect to recommendation buttons
+        document.querySelectorAll('.recommendation-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check"></i> Added!';
+                this.classList.add('success');
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.classList.remove('success');
+                }, 2000);
+            });
+        });
+
+        // Live chat functionality placeholder
+        document.querySelector('.support-option[href="#"]').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Live chat feature coming soon! Please use email or phone for now.');
+        });
+    </script>
+{% endblock %} 
