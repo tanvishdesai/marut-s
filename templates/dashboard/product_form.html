@@ -1,0 +1,2 @@
+{% extends "dashboard/base.html" %}{% block title %}{% if product %}Edit product{% else %}Add product{% endif %}{% endblock %}
+{% block content %}<div style="max-width:600px"><h1>{% if product %}Edit {{ product.name }}{% else %}Add product{% endif %}</h1><form method="post" enctype="multipart/form-data" class="form">{% csrf_token %}{{ form.as_div }}<button class="btn">Save product</button></form>{% if not product %}<p class="muted small" style="margin-top:12px">You can add stock on the next page.</p>{% endif %}</div>{% endblock %}

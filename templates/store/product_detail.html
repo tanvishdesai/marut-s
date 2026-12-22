@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="two">
+  {% include "store/_picture.html" %}
+  <div>
+    {% if product.category %}<a class="small" href="{% url 'store:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>{% endif %}
+    <h1>{{ product.name }}</h1>
+    <p class="price" style="font-size:1.5rem">₹{{ product.price|intcomma }} <span class="muted small" style="font-weight:400">including {{ product.gst_rate }}% GST</span></p>
+    <p>{{ product.description|linebreaksbr }}</p>
+    {% if product.sku %}<p class="muted small">SKU {{ product.sku }}</p>{% endif %}
+    {% if product.stock %}
+      {% if product.is_low %}<p><span class="tag low">Only {{ product.stock }} left</span></p>{% endif %}
+      <form method="post" action="{% url 'store:add_to_cart' product.pk %}" class="row">{% csrf_token %}
+        <label for="quantity">Quantity</label><input class="qty" id="quantity" type="number" name="quantity" value="1" min="1" max="{{ max_quantity }}">
+        <button class="btn">Add to cart</button></form>
+    {% else %}<p><span class="tag out">Out of stock</span></p>{% endif %}
+  </div>
+</div>
+{% if related %}<h2 style="margin-top:48px">More in {{ product.category.name }}</h2><div class="grid">{% for product in related %}{% include "store/_card.html" %}{% endfor %}</div>{% endif %}
+{% endblock %}

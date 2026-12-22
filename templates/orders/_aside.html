@@ -1,0 +1,5 @@
+{% load humanize %}<aside class="panel stack"><div><h2>Total</h2><div class="row between small"><span>Before GST</span><span>₹{{ order.taxable|intcomma }}</span></div><div class="row between small"><span>GST</span><span>₹{{ order.tax|intcomma }}</span></div><div class="total" style="margin-bottom:0"><span>Total</span><span>₹{{ order.total|intcomma }}</span></div></div>
+<div><h2>Deliver to</h2><strong>{{ order.ship_name }}</strong><pre class="address">{{ order.ship_address }}
+{{ order.ship_phone }}</pre></div>
+<div><h2>Progress</h2><ul class="log small">{% for e in order.events.all %}<li><strong>{{ e.get_status_display }}</strong> <span class="muted">{{ e.created_at|date:"j M, g:i a" }}</span>{% if e.note %}<br>{{ e.note }}{% endif %}</li>{% endfor %}</ul></div>
+{% if order.refunds.all %}<div><h2>Refunds</h2>{% for r in order.refunds.all %}<p class="small">₹{{ r.amount|intcomma }} <span class="tag {{ r.status }}">{{ r.get_status_display }}</span><br>{{ r.reason }}</p>{% endfor %}</div>{% endif %}</aside>

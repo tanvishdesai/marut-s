@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Checkout{% endblock %}
+{% block content %}<h1>Checkout</h1><form method="post" class="side">{% csrf_token %}
+<section><h2>Deliver to</h2>{% for a in addresses %}<label class="pick"><input type="radio" name="address" value="{{ a.pk }}"{% if forloop.first %} checked{% endif %}><span><strong>{{ a.full_name }}</strong><pre class="address">{{ a.as_text }}
+{{ a.phone }}</pre></span></label>{% empty %}<p>Add an address to continue.</p>{% endfor %}
+<a class="btn plain sm" href="{% url 'accounts:addresses' %}?next={% url 'orders:checkout' %}">Add an address</a></section>
+<aside class="panel"><h2>Your order</h2>{% for line in lines %}<div class="row between small"><span>{{ line.quantity }} × {{ line.product.name }}</span><span>₹{{ line.subtotal|intcomma }}</span></div>{% endfor %}
+<div class="total"><span>Total</span><span>₹{{ total|intcomma }}</span></div>{% if addresses %}<button class="btn">Place order and pay</button>{% endif %}</aside></form>{% endblock %}

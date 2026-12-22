@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block subnav %}<div class="sub"><nav class="in" aria-label="Dashboard">{% with here=request.resolver_match.url_name %}
+<a href="{% url 'dashboard:home' %}"{% if here == "home" %} aria-current="page"{% endif %}>Overview</a>
+<a href="{% url 'dashboard:orders' %}"{% if "order" in here %} aria-current="page"{% endif %}>Orders</a>
+<a href="{% url 'dashboard:products' %}"{% if "product" in here or here == "stock" %} aria-current="page"{% endif %}>Products and stock</a>
+<a href="{% url 'dashboard:returns' %}"{% if here == "returns" %} aria-current="page"{% endif %}>Returns and refunds</a>{% endwith %}</nav></div>{% endblock %}

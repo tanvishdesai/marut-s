@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Products{% endblock %}
+{% block content %}
+<h1>Products</h1>
+<form class="filters" method="get" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name or SKU" aria-label="Search products">
+  <select name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}"{% if c.slug == category %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <select name="sort" aria-label="Sort by">{% for key, label in sorts %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label><input type="checkbox" name="in_stock" value="1"{% if in_stock %} checked{% endif %}> In stock only</label>
+  <button class="btn">Show</button>
+</form>
+{% if page.object_list %}<div class="grid">{% for product in page %}{% include "store/_card.html" %}{% endfor %}</div>
+{% else %}<p>No products match. <a href="{% url 'store:product_list' %}">Clear the filters</a></p>{% endif %}
+{% include "_pages.html" %}
+{% endblock %}

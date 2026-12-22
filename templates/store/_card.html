@@ -1,0 +1,3 @@
+{% load humanize %}<a class="product" href="{{ product.get_absolute_url }}">{% include "store/_picture.html" %}
+<span class="name">{{ product.name }}</span>
+<span class="row between"><span class="price">₹{{ product.price|intcomma }}</span>{% if not product.stock %}<span class="tag out">Out of stock</span>{% elif product.is_low %}<span class="tag low">Only {{ product.stock }} left</span>{% endif %}</span></a>

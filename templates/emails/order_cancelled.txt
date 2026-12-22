@@ -1,0 +1,6 @@
+{% autoescape off %}Hi {{ order.ship_name }},
+
+Order {{ order.number }} has been cancelled.{% if order.paid_at %} We will refund Rs. {{ order.total }} to the way you paid.{% endif %}
+
+{{ STORE_NAME }}
+{% endautoescape %}

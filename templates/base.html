@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Shop{% endblock %} | {{ STORE_NAME }}</title>
+<link rel="icon" href="{% static 'icons/default.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="{% url 'store:product_list' %}">{{ STORE_NAME }}</a>
+  <nav aria-label="Main">
+    <a href="{% url 'store:product_list' %}">Products</a>
+    {% if user.is_staff %}<a href="{% url 'dashboard:home' %}">Dashboard</a>{% endif %}
+    {% if user.is_authenticated %}
+      <a href="{% url 'orders:list' %}">My orders</a>
+      <a href="{% url 'accounts:addresses' %}">Addresses</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkish">Log out</button></form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Log in</a>
+      <a href="{% url 'accounts:signup' %}">Sign up</a>
+    {% endif %}
+    <a href="{% url 'store:cart' %}">Cart<span class="badge">{{ cart_count }}</span></a>
+  </nav>
+</div></header>
+{% block subnav %}{% endblock %}
+<main>
+  {% for message in messages %}<div class="note {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="in">
+  <span>{{ STORE_NAME }}</span>
+  <a href="{% url 'store:about' %}">About and contact</a>
+  <a href="{% url 'store:policies' %}">Delivery, returns and privacy</a>
+  <a href="{% url 'api:docs' %}">API</a>
+</div></footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

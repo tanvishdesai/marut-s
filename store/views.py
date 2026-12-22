@@ -1,193 +1,119 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from .models import Product
-import stripe
-from django.conf import settings
-from django.http import JsonResponse
-from django.urls import reverse
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-# Set up Stripe with the secret key
-stripe.api_key = settings.STRIPE_SECRET_KEY
+from .cart import MAX_PER_ITEM, Cart
+from .models import Category, Product
 
-# Create your views here.
+SORTS = {
+    "name": ("Name", ["name", "id"]),
+    "price": ("Price: low to high", ["price", "id"]),
+    "-price": ("Price: high to low", ["-price", "id"]),
+    "new": ("Newest", ["-created_at", "-id"]),
+}
+
+
+def parse_quantity(value, default=1):
+    try:
+        return max(0, min(int(value), MAX_PER_ITEM))
+    except (TypeError, ValueError):
+        return default
+
 
 def product_list_view(request):
-    """View that fetches all Product objects from the database"""
-    products = Product.objects.all()
-    context = {'products': products}
-    return render(request, 'store/product_list.html', context)
+    products = Product.objects.active().select_related("category")
+    query = request.GET.get("q", "").strip()
+    category = request.GET.get("category", "")
+    sort = request.GET.get("sort", "name")
+    in_stock = request.GET.get("in_stock") == "1"
+    if query:
+        products = products.filter(
+            Q(name__icontains=query) | Q(description__icontains=query) | Q(sku__iexact=query)
+        )
+    if category:
+        products = products.filter(category__slug=category)
+    if in_stock:
+        products = products.filter(stock__gt=0)
+    products = products.order_by(*SORTS.get(sort, SORTS["name"])[1])
+    params = request.GET.copy()
+    params.pop("page", None)
+    return render(
+        request,
+        "store/product_list.html",
+        {
+            "page": Paginator(products, 12).get_page(request.GET.get("page")),
+            "categories": Category.objects.filter(products__is_active=True).distinct(),
+            "q": query,
+            "category": category,
+            "sort": sort,
+            "in_stock": in_stock,
+            "sorts": [(key, label) for key, (label, _) in SORTS.items()],
+            "querystring": params.urlencode(),
+        },
+    )
+
 
 def product_detail_view(request, product_id):
-    """View that fetches a single Product by its ID"""
-    product = get_object_or_404(Product, id=product_id)
-    context = {'product': product}
-    return render(request, 'store/product_detail.html', context)
+    product = get_object_or_404(Product.objects.active(), pk=product_id)
+    related = Product.objects.active().filter(category=product.category).exclude(pk=product.pk)[:4]
+    return render(
+        request,
+        "store/product_detail.html",
+        {"product": product, "related": related, "max_quantity": min(product.stock, MAX_PER_ITEM)},
+    )
 
-def add_to_cart(request, product_id):
-    """View to add a product to the session-based cart"""
-    if request.method == 'POST':
-        # Get the product to ensure it exists
-        product = get_object_or_404(Product, id=product_id)
-        
-        # Get cart from session or create an empty one
-        cart = request.session.get('cart', {})
-        
-        # Add product to cart (or increment quantity if already in cart)
-        product_id_str = str(product_id)
-        if product_id_str in cart:
-            cart[product_id_str] += 1
-        else:
-            cart[product_id_str] = 1
-        
-        # Save cart back to session
-        request.session['cart'] = cart
-        
-        # Redirect to cart view
-        return redirect('store:cart')
-    
-    # If GET request, redirect to product detail
-    return redirect('store:product_detail', product_id=product_id)
 
 def cart_view(request):
-    """View to display the contents of the shopping cart"""
-    # Get cart from session
-    cart = request.session.get('cart', {})
-    
-    cart_items = []
-    total_price = 0
-    
-    # If cart is not empty, fetch product details
-    if cart:
-        # Get all product IDs from cart
-        product_ids = list(cart.keys())
-        products = Product.objects.filter(id__in=product_ids)
-        
-        # Build cart items with quantities and subtotals
-        for product in products:
-            product_id_str = str(product.id)
-            quantity = cart[product_id_str]
-            subtotal = product.price * quantity
-            total_price += subtotal
-            
-            cart_items.append({
-                'product': product,
-                'quantity': quantity,
-                'subtotal': subtotal
-            })
-    
-    context = {
-        'cart_items': cart_items,
-        'total_price': total_price,
-        'cart_empty': len(cart_items) == 0
-    }
-    
-    return render(request, 'store/cart.html', context)
+    lines = Cart(request).lines()
+    return render(
+        request,
+        "store/cart.html",
+        {
+            "lines": lines,
+            "total": sum(line["subtotal"] for line in lines),
+            "short": any(line["short"] for line in lines),
+        },
+    )
 
-def create_checkout_session(request):
-    """Create a Stripe checkout session for the cart items"""
-    if request.method == 'POST':
-        # Get cart from session
-        cart = request.session.get('cart', {})
-        
-        if not cart:
-            # If cart is empty, redirect back to cart
-            return redirect('store:cart')
-        
-        try:
-            # Get cart items to create line items for Stripe
-            cart_items = []
-            product_ids = list(cart.keys())
-            products = Product.objects.filter(id__in=product_ids)
-            
-            line_items = []
-            for product in products:
-                product_id_str = str(product.id)
-                quantity = cart[product_id_str]
-                
-                line_items.append({
-                    'price_data': {
-                        'currency': 'usd',
-                        'product_data': {
-                            'name': product.name,
-                            'description': product.description,
-                        },
-                        'unit_amount': int(product.price * 100),  # Stripe uses cents
-                    },
-                    'quantity': quantity,
-                })
-            
-            # Create Stripe checkout session
-            checkout_session = stripe.checkout.Session.create(
-                payment_method_types=['card'],
-                line_items=line_items,
-                mode='payment',
-                success_url=request.build_absolute_uri(reverse('store:payment_success')),
-                cancel_url=request.build_absolute_uri(reverse('store:payment_cancelled')),
-            )
-            
-            # Redirect to Stripe checkout
-            return redirect(checkout_session.url)
-            
-        except Exception as e:
-            # In a real app, you'd want to log this error
-            print(f"Error creating checkout session: {e}")
-            return redirect('store:cart')
-    
-    # If not POST, redirect to cart
-    return redirect('store:cart')
 
-def payment_success_view(request):
-    """View displayed after successful payment"""
-    # Clear the cart from session
-    if 'cart' in request.session:
-        del request.session['cart']
-    
-    return render(request, 'store/payment_success.html')
+@require_POST
+def add_to_cart(request, product_id):
+    product = get_object_or_404(Product.objects.active(), pk=product_id)
+    cart = Cart(request)
+    wanted = parse_quantity(request.POST.get("quantity"))
+    before = cart.data.get(str(product.pk), 0)
+    now = cart.add(product, wanted)
+    if now == 0:
+        messages.error(request, f"{product.name} is out of stock.")
+    elif now < before + wanted:
+        messages.warning(request, f"You can order up to {now} of {product.name} right now.")
+    else:
+        messages.success(request, f"{product.name} added to your cart.")
+    return redirect("store:cart")
 
-def payment_cancelled_view(request):
-    """View displayed when payment is cancelled"""
-    return render(request, 'store/payment_cancelled.html')
 
-def update_cart(request):
-    """View to update cart quantities (increase/decrease)"""
-    if request.method == 'POST':
-        product_id = request.POST.get('product_id')
-        action = request.POST.get('action')
-        
-        if product_id and action:
-            # Get cart from session
-            cart = request.session.get('cart', {})
-            product_id_str = str(product_id)
-            
-            if product_id_str in cart:
-                if action == 'increase':
-                    cart[product_id_str] += 1
-                elif action == 'decrease':
-                    if cart[product_id_str] > 1:
-                        cart[product_id_str] -= 1
-                    else:
-                        # Remove item if quantity would be 0
-                        del cart[product_id_str]
-                
-                # Save updated cart back to session
-                request.session['cart'] = cart
-    
-    return redirect('store:cart')
+@require_POST
+def update_cart(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+    cart = Cart(request)
+    current = cart.data.get(str(product.pk), 0)
+    wanted = parse_quantity(request.POST.get("quantity"), default=current)
+    if cart.set(product, wanted) < wanted:
+        messages.warning(request, f"Only {product.stock} of {product.name} left.")
+    return redirect("store:cart")
 
-def remove_from_cart(request):
-    """View to completely remove an item from the cart"""
-    if request.method == 'POST':
-        product_id = request.POST.get('product_id')
-        
-        if product_id:
-            # Get cart from session
-            cart = request.session.get('cart', {})
-            product_id_str = str(product_id)
-            
-            # Remove item from cart if it exists
-            if product_id_str in cart:
-                del cart[product_id_str]
-                
-                # Save updated cart back to session
-                request.session['cart'] = cart
-    
-    return redirect('store:cart')
+
+@require_POST
+def remove_from_cart(request, product_id):
+    Cart(request).remove(product_id)
+    return redirect("store:cart")
+
+
+def about_view(request):
+    return render(request, "store/about.html")
+
+
+def policies_view(request):
+    return render(request, "store/policies.html")

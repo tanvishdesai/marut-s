@@ -1,0 +1,12 @@
+{% autoescape off %}Hi {{ order.ship_name }},
+
+We have your payment for order {{ order.number }}.
+
+{% for i in order.items.all %}{{ i.quantity }} x {{ i.name }}: Rs. {{ i.line_total }}
+{% endfor %}
+Total: Rs. {{ order.total }}
+
+Your invoice is attached. We will email you when it ships.
+
+{{ STORE_NAME }}
+{% endautoescape %}

@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 110
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["DJ001", "DJ006", "DJ007", "DJ008"]
+
+[tool.coverage.run]
+branch = true
+omit = ["*/migrations/*", "tests/*", "manage.py", "core/asgi.py", "core/wsgi.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"store/management/commands/seed_demo.py" = ["E501"]

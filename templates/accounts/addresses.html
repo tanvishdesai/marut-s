@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Addresses{% endblock %}
+{% block content %}<h1>Delivery addresses</h1><div class="two">
+<section><h2>Add an address</h2><form method="post" class="form">{% csrf_token %}{{ form.as_div }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="btn">Save address</button></form></section>
+<section><h2>Saved</h2>{% for a in addresses %}<div class="panel" style="margin-bottom:12px"><strong>{{ a.full_name }}</strong><pre class="address">{{ a.as_text }}
+{{ a.phone }}</pre><form method="post" action="{% url 'accounts:delete_address' a.pk %}" style="margin-top:10px">{% csrf_token %}<button class="btn bad sm">Remove</button></form></div>{% empty %}<p class="muted">Nothing saved yet.</p>{% endfor %}</section></div>{% endblock %}

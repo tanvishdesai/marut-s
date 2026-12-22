@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load humanize %}{% block title %}Cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if lines %}<div class="side">
+<div class="scroll"><table><thead><tr><th>Product</th><th>Quantity</th><th class="num">Total</th><th></th></tr></thead><tbody>
+{% for line in lines %}<tr>
+  <td><a href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a><br><span class="muted small">₹{{ line.product.price|intcomma }} each</span>{% if line.short %}<br><span class="tag out">Only {{ line.product.stock }} left</span>{% endif %}</td>
+  <td><form method="post" action="{% url 'store:update_cart' line.product.pk %}" class="row">{% csrf_token %}<input class="qty" type="number" name="quantity" value="{{ line.quantity }}" min="0" max="20" aria-label="Quantity of {{ line.product.name }}"><button class="btn plain sm">Update</button></form></td>
+  <td class="num">₹{{ line.subtotal|intcomma }}</td>
+  <td class="num"><form method="post" action="{% url 'store:remove_from_cart' line.product.pk %}">{% csrf_token %}<button class="btn bad sm" aria-label="Remove {{ line.product.name }}">Remove</button></form></td>
+</tr>{% endfor %}</tbody></table></div>
+<aside class="panel"><h2>Summary</h2><p class="muted small">Prices include GST. Delivery is free.</p><div class="total"><span>Total</span><span>₹{{ total|intcomma }}</span></div>
+{% if short %}<p class="errorlist">Reduce the items marked above to continue.</p>{% else %}<a class="btn" href="{% url 'orders:checkout' %}">Checkout</a>{% endif %}</aside>
+</div>{% else %}<p>Your cart is empty.</p><a class="btn" href="{% url 'store:product_list' %}">Browse products</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+{% load static %}<div class="pic">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<img class="icon" src="{% static product.icon %}" alt="">{% endif %}</div>
